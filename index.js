@@ -44,6 +44,9 @@ const DEFAULTS = {
     glassMenuOpacity: 0.6,
     // 'auto' (the monitor the window is on) or a monitor index, left to right
     monitor: 'auto',
+    // a colour of the 256-colour palette (16-255) set to the accent, for the
+    // shell prompt (POWERLEVEL9K_RULER_FOREGROUND=99…); 0 for none
+    accentSlot: 99,
 }
 
 const COLOR_NAMES = [
@@ -158,6 +161,21 @@ function angleDiff (a, b) {
     return d
 }
 
+/** xterm's default colours 16-255: the 6×6×6 cube and the 24 greys */
+function defaultExtendedAnsi () {
+    const out = []
+    const level = v => (v === 0 ? 0 : 55 + v * 40)
+    for (let i = 16; i < 232; i++) {
+        const n = i - 16
+        out.push(toHex({ r: level(Math.floor(n / 36)), g: level(Math.floor(n / 6) % 6), b: level(n % 6) }))
+    }
+    for (let i = 0; i < 24; i++) {
+        const v = 8 + i * 10
+        out.push(toHex({ r: v, g: v, b: v }))
+    }
+    return out
+}
+
 /* ---------------------------------------------------------------- Palette */
 
 const MAX_HUE_REACH = (60 / 180) * Math.PI
@@ -268,6 +286,14 @@ function buildTheme (base, wall, s, schemeBackground) {
     }
     if (accent && s.selection) {
         theme.selectionBackground = toRgba(accent, clamp(num(s.selectionOpacity, 0.3), 0, 1))
+    }
+    const slot = Math.round(num(s.accentSlot, 0))
+    if (accent && slot >= 16 && slot <= 255) {
+        const ext = Array.isArray(base.extendedAnsi) && base.extendedAnsi.length === 240
+            ? [...base.extendedAnsi]
+            : defaultExtendedAnsi()
+        ext[slot - 16] = toHex(accent)
+        theme.extendedAnsi = ext
     }
     return theme
 }
@@ -562,7 +588,7 @@ class HyprPaletteService {
 
 const exportsForTests = {
     parseColor, toHex, toOklch, fromOklch, contrast, tintAnsi, buildTheme,
-    pickForDisplay, DEFAULTS, COLOR_NAMES,
+    pickForDisplay, defaultExtendedAnsi, DEFAULTS, COLOR_NAMES,
 }
 
 if (!NgModule) {
@@ -674,6 +700,14 @@ if (!NgModule) {
 
 <div class="form-line">
     <div class="header">
+        <div class="title">Accent colour for the prompt</div>
+        <div class="description">This colour of the 256-colour palette (16-255) becomes the accent, so the shell can use it: POWERLEVEL9K_RULER_FOREGROUND={{ s.accentSlot || 99 }} in .zshrc. 0 for none</div>
+    </div>
+    <input type="number" min="0" max="255" class="form-control thp-number" [(ngModel)]="s.accentSlot" (ngModelChange)="save()">
+</div>
+
+<div class="form-line">
+    <div class="header">
         <div class="title">Monitor</div>
         <div class="description">Whose wallpaper: the one the window is on, or a fixed one (numbered left to right)</div>
     </div>
@@ -706,6 +740,7 @@ if (!NgModule) {
             s.strength = clamp(num(s.strength, DEFAULTS.strength), 0, 1)
             s.selectionOpacity = clamp(num(s.selectionOpacity, DEFAULTS.selectionOpacity), 0, 1)
             s.glassMenuOpacity = clamp(num(s.glassMenuOpacity, DEFAULTS.glassMenuOpacity), 0, 1)
+            s.accentSlot = Math.round(clamp(num(s.accentSlot, DEFAULTS.accentSlot), 0, 255))
             this.config.save()
             this.service.refresh()
         }
@@ -721,6 +756,7 @@ if (!NgModule) {
 .thp-intro { opacity: 0.8; }
 .thp-status { opacity: 0.6; font-style: italic; }
 .thp-select { width: auto; min-width: 180px; }
+.thp-number { width: 90px; }
 .thp-range { display: flex; align-items: center; gap: 12px; min-width: 260px; }
 .thp-range input { flex: 1; }
 .thp-range span { min-width: 3.5em; text-align: right; font-variant-numeric: tabular-nums; }

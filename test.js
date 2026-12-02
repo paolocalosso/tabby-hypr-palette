@@ -51,6 +51,16 @@ assert.strictEqual(theme.foreground, '#ebdbb2')
 assert.strictEqual(theme.cursor, '#d66e27')
 assert.ok(theme.selectionBackground.startsWith('rgba(214, 110, 39'))
 
+// accent in a 256-colour slot, the rest of the palette untouched
+assert.strictEqual(theme.extendedAnsi.length, 240)
+assert.strictEqual(theme.extendedAnsi[99 - 16], '#d66e27')
+const ext = t.defaultExtendedAnsi()
+assert.strictEqual(ext[196 - 16], '#ff0000')
+assert.strictEqual(ext[238 - 16], '#444444')
+assert.strictEqual(theme.extendedAnsi[238 - 16], '#444444')
+const noSlot = t.buildTheme(base, { palette: palettes.desert, accent: palettes.desert[0] }, { ...t.DEFAULTS, accentSlot: 0 }, bg)
+assert.strictEqual(noSlot.extendedAnsi, undefined)
+
 // monitors: by geometry, then by left-to-right index
 const displays = [{ id: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 } }, { id: 2, bounds: { x: 1920, y: 0, width: 2560, height: 1440 } }]
 assert.deepStrictEqual(t.pickForDisplay({ '2560x1440@1920,0': [1, 2, 3] }, displays[1], displays), [1, 2, 3])

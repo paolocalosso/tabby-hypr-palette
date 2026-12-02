@@ -1,6 +1,6 @@
 {
   "name": "tabby-hypr-palette",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tabby's terminal colours follow the wallpaper chosen with Hypr Paper (GNOME): ANSI colours tinted towards its palette, accent cursor, selection and tabs",
   "keywords": [
     "tabby-plugin",

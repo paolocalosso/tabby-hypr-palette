@@ -51,7 +51,22 @@ then restart Tabby. Settings → Hypr palette.
 | Accent selection | on | with its opacity (0.3) |
 | Accent on the active tab | on | a line under the active tab |
 | Glass menu border | on | with its opacity (0.6) |
+| Accent colour for the prompt | 99 | this colour of the 256-colour palette becomes the accent (0 for none) |
 | Monitor | where the window is | or a fixed one, numbered left to right |
+
+## The accent in the shell prompt
+
+The accent is also put in one colour of the 256-colour palette, 99 by
+default, so the shell can draw with it: whatever uses colour 99 takes the
+wallpaper's accent, per monitor, and changes with it (lines already drawn
+too). For the Powerlevel10k ruler, in `.zshrc`:
+
+```zsh
+typeset -g POWERLEVEL9K_RULER_FOREGROUND=99
+```
+
+Pick a colour nothing else uses (the prompt's segments use 0-15, its greys
+232-255).
 
 ## How it works
 
