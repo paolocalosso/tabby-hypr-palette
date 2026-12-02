@@ -1,0 +1,38 @@
+{
+  "name": "tabby-hypr-palette",
+  "version": "0.1.0",
+  "description": "Tabby's terminal colours follow the wallpaper chosen with Hypr Paper (GNOME): ANSI colours tinted towards its palette, accent cursor, selection and tabs",
+  "keywords": [
+    "tabby-plugin",
+    "color-scheme",
+    "palette",
+    "wallpaper",
+    "gnome",
+    "theme"
+  ],
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paolocalosso/tabby-hypr-palette.git"
+  },
+  "homepage": "https://github.com/paolocalosso/tabby-hypr-palette#readme",
+  "bugs": {
+    "url": "https://github.com/paolocalosso/tabby-hypr-palette/issues"
+  },
+  "author": "Paolo Calosso <paolo@oprtorino.net>",
+  "license": "MIT",
+  "peerDependencies": {
+    "@angular/core": "*",
+    "tabby-core": "*",
+    "tabby-settings": "*",
+    "tabby-terminal": "*"
+  }
+}
